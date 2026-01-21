@@ -163,12 +163,11 @@ class EvolutionaryTrainer:
         self.mutation_rate = mutation_rate
         self.population = [Connect5Neural() for _ in range(population_size)]
         
-        # Initialize with Xavier/He initialization for better starting weights
         for agent in self.population:
             for param in agent.parameters():
-                if len(param.shape) >= 2:  # Weights
+                if len(param.shape) >= 2:
                     nn.init.xavier_uniform_(param)
-                else:  # Biases
+                else:
                     nn.init.zeros_(param)
         
         self.fitness = np.zeros(population_size)
@@ -226,16 +225,14 @@ class EvolutionaryTrainer:
                 
                 move_count += 1
             
-            # Award points based on outcome
+        
             if game.winner == player_ids[0]:
                 score1 += 10
-                # Bonus for faster wins
                 score1 += max(0, (max_moves - move_count) // 5)
             elif game.winner == player_ids[1]:
                 score2 += 10
                 score2 += max(0, (max_moves - move_count) // 5)
             else:
-                # Draw - reward based on who filled more threatening positions
                 score1 += 2
                 score2 += 2
         
@@ -252,7 +249,7 @@ class EvolutionaryTrainer:
         for param in network.parameters():
             # Standard mutation
             if np.random.random() < self.mutation_rate:
-                noise = torch.randn_like(param) * 0.2  # Reduced from 0.5
+                noise = torch.randn_like(param) * 0.2
                 param.data += noise
             
             # Occasional larger mutation
@@ -279,9 +276,7 @@ class EvolutionaryTrainer:
         # Reset fitness
         self.fitness = np.zeros(self.population_size)
         
-        # Evaluate all agents against random opponents
         for i in range(self.population_size):
-            # Play against random opponents
             num_opponents = min(6, self.population_size - 1)
             opponents = np.random.choice(
                 [j for j in range(self.population_size) if j != i], 
@@ -296,14 +291,12 @@ class EvolutionaryTrainer:
         
         # Also evaluate against hall of fame (to measure absolute progress)
         if len(self.hall_of_fame) > 0:
-            # Top 5 agents play against hall of fame
             top_indices = np.argsort(self.fitness)[-5:]
             for idx in top_indices:
                 for hof_agent in self.hall_of_fame:
                     score = self._evaluate_vs_hof(self.population[idx], hof_agent)
                     self.fitness[idx] += score
         
-        # Track statistics
         best_fitness = np.max(self.fitness)
         avg_fitness = np.mean(self.fitness)
         min_fitness = np.min(self.fitness)
@@ -321,16 +314,13 @@ class EvolutionaryTrainer:
                 self.hall_of_fame.pop(0)
                 self.hall_of_fame.append(deepcopy(self.population[best_idx]))
         
-        # Create new generation
         new_population = []
         
-        # Elitism: keep top performers
         elite_count = max(4, self.population_size // 10)
         elite_indices = np.argsort(self.fitness)[-elite_count:]
         for idx in elite_indices:
             new_population.append(deepcopy(self.population[idx]))
         
-        # Add fresh random agents for diversity (reduced frequency)
         if self.generation % 10 == 0:
             num_random = 2
             for _ in range(num_random):
@@ -341,8 +331,7 @@ class EvolutionaryTrainer:
                     else:
                         nn.init.zeros_(param)
                 new_population.append(random_agent)
-        
-        # Fill rest with crossover and mutation
+     
         while len(new_population) < self.population_size:
             parent1_idx = self.tournament_selection(tournament_size=5)
             parent2_idx = self.tournament_selection(tournament_size=5)
@@ -380,7 +369,7 @@ class EvolutionaryTrainer:
                 move_count += 1
             
             if game.winner == 1:
-                score += 15  # Big bonus for beating historical best
+                score += 15 
             elif game.winner == 0:
                 score += 3
         
@@ -442,7 +431,6 @@ class EvolutionaryTrainer:
             
             max_weight = np.max(np.abs(weight_matrix))
             
-            # Sample connections to avoid overcrowding
             src_positions = neuron_positions[layer_idx]
             dst_positions = neuron_positions[layer_idx + 1]
             
@@ -487,15 +475,12 @@ class EvolutionaryTrainer:
         plt.tight_layout()
         return fig
 
-# Example usage
 if __name__ == "__main__":
     import time
     import os
     
-    # Create output directory
     os.makedirs('training_output', exist_ok=True)
     
-    # Create trainer with optimized parameters
     trainer = EvolutionaryTrainer(population_size=50, mutation_rate=0.15)
     
     # Train for many generations
@@ -506,7 +491,6 @@ if __name__ == "__main__":
     for gen in range(num_generations):
         trainer.evolve_generation()
         
-        # Save visualizations every 200 generations
         if (gen + 1) % 200 == 0:
             # Save network visualization
             fig = trainer.visualize_network()
