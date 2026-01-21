@@ -499,7 +499,7 @@ if __name__ == "__main__":
     trainer = EvolutionaryTrainer(population_size=50, mutation_rate=0.15)
     
     # Train for many generations
-    num_generations = 5000
+    num_generations = 10000
     
     start_time = time.time()
     
